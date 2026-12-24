@@ -26,42 +26,94 @@
  * Callers never see these definitions, so you can change them without
  * changing slist.h or the tests.
  */
+ 
 #include "slist.h"
 
 #include <stdlib.h>
 
+
+typedef struct Node {
+    void        *item;   /* the caller's pointer; we never free it */
+    struct Node *next;   /* next node, or NULL at the end */
+} Node;
+
+struct SList {
+    Node  *head;   /* first node, or NULL when empty */
+    Node  *tail;   /* last node, so push_back is O(1) */
+    size_t size;
+};
 /* TODO: define Node and struct SList. */
 
 /* ---- lifecycle ---------------------------------------------------------- */
 
 SList *slist_create(void)
 {
-    /* TODO */
-    return NULL;
+    SList *l = malloc(sizeof *l);
+    if (l == NULL)
+        return NULL;          /* contract: NULL if allocation fails */
+    l->head = NULL;
+    l->tail = NULL;
+    l->size = 0;
+    return l;
 }
-
 void slist_destroy(SList *l)
 {
-    /* TODO: free every node, then the list (not the items). */
-    (void)l;
+    if (l == NULL)
+        return;
+    Node *node = l->head;
+    while (node != NULL) {
+        Node *next = node->next;
+        free(node);
+        node = next;
+    }
+    free(l);
 }
 
 /* ---- adding ------------------------------------------------------------- */
 
+
+    /* TODO */
 SListStatus slist_push_front(SList *l, void *item)
 {
-    /* TODO */
-    (void)l;
-    (void)item;
-    return SLIST_ERR_NOT_IMPLEMENTED;
+    if (l == NULL)
+        return SLIST_ERR_NULL;      
+
+    Node *n = malloc(sizeof *n);   
+    if (n == NULL)
+        return SLIST_ERR_NOMEM;     
+
+    n->item = item;                 
+    n->next = l->head;              
+    l->head = n;                    
+
+    if (l->tail == NULL)            
+        l->tail = n;
+
+    l->size++;                      
+    return SLIST_OK;
 }
+
 
 SListStatus slist_push_back(SList *l, void *item)
 {
-    /* TODO */
-    (void)l;
-    (void)item;
-    return SLIST_ERR_NOT_IMPLEMENTED;
+    if (l == NULL)
+        return SLIST_ERR_NULL;      
+
+    Node *n = malloc(sizeof *n);    
+    if (n == NULL)
+        return SLIST_ERR_NOMEM;    
+
+    n->item = item;                 
+    n->next = NULL;                 
+
+    if (l->tail == NULL)            
+        l->head = n;
+    else                            
+        l->tail->next = n;
+
+    l->tail = n;                   
+    l->size++;                      
+    return SLIST_OK;
 }
 
 SListStatus slist_insert(SList *l, size_t index, void *item)
@@ -174,14 +226,10 @@ void slist_reverse(SList *l)
 
 size_t slist_size(const SList *l)
 {
-    /* TODO */
-    (void)l;
-    return 0;
+    return l == NULL ? 0 : l->size;
 }
 
 bool slist_is_empty(const SList *l)
 {
-    /* TODO */
-    (void)l;
-    return false;
+    return slist_size(l) == 0;
 }
