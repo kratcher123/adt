@@ -43,7 +43,7 @@ struct SList {
     size_t size;
 };
 /* TODO: define Node and struct SList. */
-
+        
 /* ---- lifecycle ---------------------------------------------------------- */
 
 SList *slist_create(void)
@@ -129,10 +129,21 @@ SListStatus slist_insert(SList *l, size_t index, void *item)
 
 SListStatus slist_pop_front(SList *l, void **out)
 {
-    /* TODO */
-    (void)l;
-    (void)out;
-    return SLIST_ERR_NOT_IMPLEMENTED;
+    if (l == NULL || out == NULL)
+        return SLIST_ERR_NULL;      /* 1. need a list and somewhere to write */
+    if (l->head == NULL)
+        return SLIST_ERR_EMPTY;     /* 2. nothing to pop; *out left unchanged */
+
+    Node *n = l->head;              /* 3. remember the first node */
+    *out = n->item;                 /* 4. hand its item to the caller */
+    l->head = n->next;              /* 5. second node becomes the head */
+
+    if (l->head == NULL)            /* 6. that was the only node... */
+        l->tail = NULL;             /*    ...so the list is now empty */
+
+    free(n);                        /* 7. free the node, NOT the item */
+    l->size--;
+    return SLIST_OK;
 }
 
 SListStatus slist_pop_back(SList *l, void **out)
